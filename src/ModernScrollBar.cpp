@@ -161,10 +161,6 @@ void CModernScrollBar::UpdateScrollBar()
 		MoveWindow(&scrollRect);
 	}
 	
-	// Ensure visible
-	if (!IsWindowVisible())
-		ShowWindow(SW_SHOWNA);
-
 	// Redraw
 	Invalidate();
 	

@@ -2119,7 +2119,8 @@ void CQListCtrl::OnMouseMove(UINT nFlags, CPoint point)
 				// For modern scrollbar, notify parent
 				if (CGetSetOptions::m_useModernScrollBar)
 				{
-					GetParent()->PostMessage(NM_UPDATE_SCROLLBAR, 0, 0);
+					// wParam = 1 indicates forced show (mouse hover)
+					GetParent()->PostMessage(NM_UPDATE_SCROLLBAR, 1, 0);
 				}
 				else
 				{
@@ -2148,7 +2149,7 @@ bool CQListCtrl::MouseInScrollBarArea(CRect crWindow, CPoint point)
 {
 	int scrollBarWidth = m_windowDpi->Scale(::GetSystemMetrics(SM_CXVSCROLL));
 	int scrollBarHeight = m_windowDpi->Scale(::GetSystemMetrics(SM_CYHSCROLL));
-	int extraMargin = m_windowDpi->Scale(6); // Small extra margin for easier detection
+	int extraMargin = m_windowDpi->Scale(4); // Small extra margin for easier detection
 
 	CRect crRight(crWindow);
 	CRect crBottom(crWindow);

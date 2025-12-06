@@ -739,9 +739,16 @@ void CQPasteWnd::MoveControls()
 		if (CGetSetOptions::m_useModernScrollBar)
 		{
 			m_modernScrollBar.UpdateScrollBar();
-			m_modernScrollBar.Show(false);
+			if (CGetSetOptions::m_showScrollBar)
+			{
+				m_modernScrollBar.Show(false);
+			}
+
 			m_modernScrollBarHorz.UpdateScrollBar();
-			m_modernScrollBarHorz.Show(false);
+			if (CGetSetOptions::m_showScrollBar)
+			{
+				m_modernScrollBarHorz.Show(false);
+			}
 		}
 		else
 		{
@@ -6520,8 +6527,17 @@ LRESULT CQPasteWnd::OnUpdateScrollBar(WPARAM wParam, LPARAM lParam)
 	// Update modern scrollbar position when list scrolls (only if enabled)
 	if (CGetSetOptions::m_useModernScrollBar)
 	{
-		m_modernScrollBar.Show(false);
-		m_modernScrollBarHorz.Show(false);
+		// wParam == 1 means forced show (mouse hover)
+		// Otherwise, only update if "always show" is enabled OR if the scrollbar is already visible
+		bool forceShow = (wParam == 1);
+		bool alwaysShow = CGetSetOptions::m_showScrollBar;
+		bool isVisible = m_modernScrollBar.IsWindowVisible() || m_modernScrollBarHorz.IsWindowVisible();
+
+		if (forceShow || alwaysShow || isVisible)
+		{
+			m_modernScrollBar.Show(false);
+			m_modernScrollBarHorz.Show(false);
+		}
 	}
 	return 0;
 }
