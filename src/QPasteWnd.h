@@ -318,6 +318,8 @@ public:
 	void RefreshScrollBarColors();
 	// Refresh all theme colors (caption, scrollbars, etc.)
 	void RefreshThemeColors();
+	// Reload buttons (images and background)
+	void ReloadButtons();
 	bool DoActionEmailToAttachContent();
 	bool DoActionSlugify();
 	bool DoCopySelection();

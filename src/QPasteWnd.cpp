@@ -7305,14 +7305,7 @@ LRESULT CQPasteWnd::OnDpiChanged(WPARAM wParam, LPARAM lParam)
 
 	log(StrF(_T("CQPasteWnd::OnDpiChanged dpi: %d width: %d, height: %d"), dpi, r.Width(), r.Height()));
 
-	m_systemMenu.Reset();
-	m_systemMenu.LoadStdImageDPI(m_DittoWindow.m_dpi.GetDPI(), system_menu_2_24, system_menu_2_30, system_menu_2_36, system_menu_2_42, system_menu_2_48, _T("PNG"), system_menu_54, system_menu_60, system_menu_66, system_menu_72, system_menu_78, system_menu_84);
-
-	m_BackButton.Reset();
-	m_BackButton.LoadStdImageDPI(m_DittoWindow.m_dpi.GetDPI(), return_16, return_20, return_24, return_28, return_32, _T("PNG"));
-
-	m_ShowGroupsFolderBottom.Reset();
-	m_ShowGroupsFolderBottom.LoadStdImageDPI(m_DittoWindow.m_dpi.GetDPI(), open_folder_24, open_folder_30, open_folder_36, open_folder_42, open_folder_48, _T("PNG"), open_folder_54, open_folder_60, open_folder_66, open_folder_72, open_folder_78, open_folder_84);
+	ReloadButtons();
 
 	m_search.OnDpiChanged();
 	m_lstHeader.OnDpiChanged();
@@ -7833,10 +7826,47 @@ void CQPasteWnd::RefreshThemeColors()
 	
 	// Refresh scrollbar colors
 	RefreshScrollBarColors();
+
+	// Reload buttons to pick up new background color
+	ReloadButtons();
 	
 	// Force repaint of the entire window including non-client area
 	SetWindowPos(NULL, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_FRAMECHANGED);
 	RedrawWindow(NULL, NULL, RDW_INVALIDATE | RDW_UPDATENOW | RDW_ALLCHILDREN | RDW_FRAME);
+}
+
+void CQPasteWnd::ReloadButtons()
+{
+	m_systemMenu.Reset();
+	m_systemMenu.LoadStdImageDPI(m_DittoWindow.m_dpi.GetDPI(), system_menu_2_24, system_menu_2_30, system_menu_2_36, system_menu_2_42, system_menu_2_48, _T("PNG"), system_menu_54, system_menu_60, system_menu_66, system_menu_72, system_menu_78, system_menu_84);
+
+	m_BackButton.Reset();
+	m_BackButton.LoadStdImageDPI(m_DittoWindow.m_dpi.GetDPI(), return_16, return_20, return_24, return_28, return_32, _T("PNG"));
+
+	m_ShowGroupsFolderBottom.Reset();
+	m_ShowGroupsFolderBottom.LoadStdImageDPI(m_DittoWindow.m_dpi.GetDPI(), open_folder_24, open_folder_30, open_folder_36, open_folder_42, open_folder_48, _T("PNG"), open_folder_54, open_folder_60, open_folder_66, open_folder_72, open_folder_78, open_folder_84);
+
+	// Manually set the background for the buttons so they don't have to grab it from the screen
+	// This fixes issues when changing themes rapidly where the screen hasn't updated yet
+	CClientDC dc(this);
+	CDC memDC;
+	memDC.CreateCompatibleDC(&dc);
+
+	CRect rectClient;
+	GetClientRect(rectClient);
+
+	CBitmap bitmap;
+	bitmap.CreateCompatibleBitmap(&dc, rectClient.Width(), rectClient.Height());
+	CBitmap* pOldBitmap = memDC.SelectObject(&bitmap);
+
+	CBrush brush(CGetSetOptions::m_Theme.MainWindowBG());
+	memDC.FillRect(rectClient, &brush);
+
+	m_systemMenu.SetBkGnd(&memDC);
+	m_BackButton.SetBkGnd(&memDC);
+	m_ShowGroupsFolderBottom.SetBkGnd(&memDC);
+
+	memDC.SelectObject(pOldBitmap);
 }
 
 bool CQPasteWnd::DoActionEmailToAttachExport()
